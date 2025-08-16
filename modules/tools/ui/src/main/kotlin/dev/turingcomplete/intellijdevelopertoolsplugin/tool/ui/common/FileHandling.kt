@@ -46,7 +46,11 @@ class FileHandling(
         val fileChooserDescriptor =
           FileChooserDescriptor(true, true, false, false, false, false)
             .withTitle(GeneralBundle.message("file-handling.file-chooser.title"))
-        textFieldWithBrowseButton(fileChooserDescriptor, project)
+        textFieldWithBrowseButton(
+            GeneralBundle.message("file-handling.file-chooser.title"),
+            project,
+            fileChooserDescriptor,
+          )
           .bindText(file)
           .validationOnApply(errorHolder.asValidation())
           .validationRequestor(DUMMY_DIALOG_VALIDATION_REQUESTOR)

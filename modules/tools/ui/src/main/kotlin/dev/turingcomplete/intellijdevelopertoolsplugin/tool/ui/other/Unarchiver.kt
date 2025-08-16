@@ -17,6 +17,7 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.fileChooser.FileChooser
+import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
@@ -1017,12 +1018,11 @@ class Unarchiver(
           }
 
           override fun createCenterPanel(): JComponent = panel {
+            val fileChooserDescriptor =
+              FileChooserDescriptorFactory.createSingleFolderDescriptor()
+                .withTitle("Select Target Directory")
             row {
-              textFieldWithBrowseButton(
-                  FileChooserDescriptorFactory.createSingleFolderDescriptor()
-                    .withTitle("Select Target Directory"),
-                  project,
-                )
+              textFieldWithBrowseButton("Select Target Directory", project, fileChooserDescriptor)
                 .label("Target directory:")
                 .bindText(lastSelectedTargetDirectoryPath)
                 .resizableColumn()
@@ -1565,6 +1565,15 @@ class Unarchiver(
       openArchiveDialog()
     }
 
+    private fun createArchiveFileChooser(): FileChooserDescriptor {
+      return FileChooserDescriptorFactory.createSingleFileDescriptor()
+        .withTitle("Select Archive File")
+        .withDescription("Select an archive file to extract")
+        .withFileFilter { file ->
+          supportedArchiveExtensions.any { ext -> file.name.lowercase().endsWith(".$ext") }
+        }
+    }
+
     @Suppress("UnstableApiUsage")
     override fun update(e: AnActionEvent) {
       e.presentation.isEnabled = tree != null && UIUtil.isShowing(tree)
@@ -1578,10 +1587,7 @@ class Unarchiver(
           VirtualFileManager.getInstance().findFileByUrl(lastSelectedOpenedDirectoryPath.get())
 
         ApplicationManager.getApplication().invokeLater {
-          val descriptor =
-            FileChooserDescriptorFactory.createSingleFileDescriptor()
-              .withTitle("Open Archive File")
-              .withExtensionFilter("Archive files", *supportedArchiveExtensions)
+          val descriptor = createArchiveFileChooser()
           val fileToOpen = FileChooser.chooseFile(descriptor, project, startPath)
           if (fileToOpen != null) {
             openArchiveCallback(fileToOpen.toNioPath())
@@ -1637,6 +1643,15 @@ class Unarchiver(
         selectedFiles.any {
           it.extension != null && supportedArchiveExtensions.contains(it.extension)
         }
+  }
+
+  private fun createArchiveFileChooser(): FileChooserDescriptor {
+    return FileChooserDescriptorFactory.createSingleFileDescriptor()
+      .withTitle("Select Archive File")
+      .withDescription("Select an archive file to extract")
+      .withFileFilter { file ->
+        supportedArchiveExtensions.any { ext -> file.name.lowercase().endsWith(".$ext") }
+      }
   }
 
   // -- Inner Type ---------------------------------------------------------- //

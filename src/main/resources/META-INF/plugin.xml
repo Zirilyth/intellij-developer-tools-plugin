@@ -32,6 +32,7 @@
     <li>Color Picker</li>
     <li>Server certificates fetching, analyse and export</li>
     <li>QR Code/Barcode Generator</li>
+    <li>ZPL Code/Barcode Generator</li>
     <li>Lorem Ipsum Generator</li>
     <li>ASCII Art</li>
 </ul>
@@ -56,8 +57,6 @@
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
-    <depends>com.intellij.modules.lang</depends>
-    <depends>com.intellij.modules.json</depends>
     <depends optional="true" config-file="dev.turingcomplete.intellijdevelopertoolsplugins-withJava.xml">
         com.intellij.java
     </depends>
@@ -292,6 +291,9 @@
         <developerUiTool
                 id="qr-code-generator"
                 implementationClass="dev.turingcomplete.intellijdevelopertoolsplugin.tool.ui.generator.BarcodeGenerator$Factory"/>
+        <developerUiTool
+                id="zpl-code-generator"
+                implementationClass="dev.turingcomplete.intellijdevelopertoolsplugin.tool.ui.converter.ZPLConverter$Factory"/>
         <developerUiTool
                 id="notes"
                 implementationClass="dev.turingcomplete.intellijdevelopertoolsplugin.tool.ui.other.Notes$Factory"/>

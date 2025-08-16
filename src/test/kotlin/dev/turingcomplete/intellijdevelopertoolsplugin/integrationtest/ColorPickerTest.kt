@@ -1,13 +1,15 @@
 package dev.turingcomplete.intellijdevelopertoolsplugin.integrationtest
 
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.junit5.TestApplication
-import com.intellij.testFramework.junit5.TestDisposable
 import dev.turingcomplete.intellijdevelopertoolsplugin.settings.DeveloperToolConfiguration
 import dev.turingcomplete.intellijdevelopertoolsplugin.tool.ui.other.ColorPicker
 import java.awt.Color
-import java.util.UUID
+import java.util.*
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
@@ -15,9 +17,20 @@ import org.junit.jupiter.params.provider.CsvSource
 class ColorPickerTest {
   // -- Properties ---------------------------------------------------------- //
 
-  @TestDisposable lateinit var disposable: Disposable
+  private lateinit var disposable: Disposable
 
   // -- Initialization ------------------------------------------------------ //
+
+  @BeforeEach
+  fun setUp() {
+    disposable = Disposer.newDisposable("ColorPickerTest")
+  }
+
+  @AfterEach
+  fun tearDown() {
+    Disposer.dispose(disposable)
+  }
+
   // -- Exported Methods ---------------------------------------------------- //
 
   @ParameterizedTest

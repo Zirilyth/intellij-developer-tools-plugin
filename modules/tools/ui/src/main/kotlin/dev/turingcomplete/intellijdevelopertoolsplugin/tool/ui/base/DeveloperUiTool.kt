@@ -28,6 +28,12 @@ abstract class DeveloperUiTool(protected val parentDisposable: Disposable) :
   protected var wrapComponentInScrollPane = true
 
   // -- Initialization ------------------------------------------------------ //
+
+  init {
+    // Register this instance to be disposed when parent is disposed
+    com.intellij.openapi.util.Disposer.register(parentDisposable, this)
+  }
+
   // -- Exposed Methods ----------------------------------------------------- //
 
   fun createComponent(): JComponent {
@@ -91,7 +97,14 @@ abstract class DeveloperUiTool(protected val parentDisposable: Disposable) :
   }
 
   open fun doDispose() {
-    // Override if needed
+    // Clear validation listeners to prevent memory leaks
+    validationListeners.clear()
+
+    // Clear component reference if initialized
+    if (::component.isInitialized) {
+      // Remove any listeners or references from the component
+      component.removeAll()
+    }
   }
 
   open fun reset() {

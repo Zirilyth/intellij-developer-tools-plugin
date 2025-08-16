@@ -42,12 +42,23 @@ allprojects {
   dependencies {
     intellijPlatform {
       create(platform, properties("platformVersion"), false)
-      bundledPlugins(properties("platformGlobalBundledPlugins").split(','))
+
+      // Only add bundled plugins if they are explicitly defined and not empty
+      val globalBundledPlugins = project.findProperty("platformGlobalBundledPlugins")?.toString()
+      if (!globalBundledPlugins.isNullOrEmpty()) {
+        val pluginsList = globalBundledPlugins.split(',')
+          .map { it.trim() }
+          .filter { it.isNotBlank() }
+        if (pluginsList.isNotEmpty()) {
+          bundledPlugins(pluginsList)
+        }
+      }
 
       testFramework(TestFrameworkType.Platform)
       testFramework(TestFrameworkType.JUnit5)
     }
   }
+
 
   spotless { kotlin { ktfmt().googleStyle() } }
 
@@ -71,10 +82,22 @@ allprojects {
     withType<Test> {
       useJUnitPlatform()
       systemProperty("java.awt.headless", "false")
+      systemProperty("idea.test.data.path", "${projectDir}/testData")
+      systemProperty("idea.home.path", "${buildDir}/idea-sandbox")
+      systemProperty("idea.plugins.path", "${buildDir}/idea-sandbox/plugins")
+      systemProperty("idea.test.execution.policy", "com.intellij.testFramework.TestExecutionPolicy")
+
+      // Increase memory for tests
+      maxHeapSize = "1g"
+
+      // Set up test environment
+      environment("NO_FS_ROOTS_ACCESS_CHECK", "true")
+      environment("IDEA_TEST_DATA_PATH", "${projectDir}/testData")
     }
 
     named("check") { dependsOn("spotlessCheck") }
   }
+
 }
 
 dependencies {
@@ -98,6 +121,9 @@ dependencies {
   testImplementation(libs.commons.csv)
   testImplementation(testFixtures(project(":common")))
   testImplementation(testFixtures(project(":tools-ui")))
+  testImplementation(project(":tools-editor"))
+  testImplementation(project(":common"))
+
 }
 
 intellijPlatform {

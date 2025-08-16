@@ -130,5 +130,7 @@ fun String.capitalize() = replaceFirstChar {
   if (it.isLowerCase()) it.titlecase(getDefault()) else it.toString()
 }
 
+fun String?.nullIfEmpty(): String? = if (this.isNullOrEmpty()) null else this
+
 // -- Private Methods  ---------------------------------------------------- //
 // -- Inner Type ---------------------------------------------------------- //

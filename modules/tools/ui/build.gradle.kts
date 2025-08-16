@@ -1,10 +1,12 @@
-
 import org.jetbrains.changelog.Changelog
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 plugins {
   `java-test-fixtures`
   alias(libs.plugins.changelog)
 }
+
+fun properties(key: String) = project.findProperty(key).toString()
 
 dependencies {
   implementation(project(":common"))
@@ -35,7 +37,7 @@ dependencies {
   testImplementation(libs.bundles.junit.implementation)
   testRuntimeOnly(libs.bundles.junit.runtime)
   testImplementation(testFixtures(project(":common")))
-
+  api(project(":common")) // Make sure this line exists
   testFixturesApi(project(":common"))
   testFixturesApi(project(":settings"))
 }
@@ -60,7 +62,13 @@ val writeChangelogToFileTask =
     }
   }
 
-sourceSets { main { resources { srcDir(writeChangelogToFileTask.map { it.outputs.files }) } } }
+sourceSets {
+  main {
+    resources {
+      srcDir(writeChangelogToFileTask.map { it.outputs.files })
+    }
+  }
+}
 
 tasks.withType(org.jetbrains.changelog.tasks.InitializeChangelogTask::class).configureEach {
   enabled = false

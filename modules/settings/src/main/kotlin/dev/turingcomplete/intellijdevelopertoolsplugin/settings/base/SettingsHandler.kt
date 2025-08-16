@@ -1,6 +1,6 @@
 package dev.turingcomplete.intellijdevelopertoolsplugin.settings.base
 
-import com.jetbrains.rd.generator.nova.GenerationSpec.Companion.nullIfEmpty
+import dev.turingcomplete.intellijdevelopertoolsplugin.common.nullIfEmpty
 import dev.turingcomplete.intellijdevelopertoolsplugin.common.uncheckedCastTo
 import dev.turingcomplete.intellijdevelopertoolsplugin.settings.base.SettingValue.Companion.findAmbiguousSettingValueAnnotation
 import dev.turingcomplete.intellijdevelopertoolsplugin.settings.base.SettingsGroup.Companion.defaultSettingsGroup

@@ -1,7 +1,6 @@
 package dev.turingcomplete.intellijdevelopertoolsplugin.tool.ui.common
 
 import com.intellij.ide.DataManager
-import com.intellij.openapi.actionSystem.ActionUiKind
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.DataContext
@@ -9,6 +8,7 @@ import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.ui.OptionAction
 import com.intellij.ui.components.JBOptionButton
 import java.awt.event.ActionEvent
+import java.awt.event.InputEvent
 import javax.swing.AbstractAction
 import javax.swing.JComponent
 
@@ -34,8 +34,8 @@ class AnActionOptionButton(mainAction: AnAction, vararg additionalActions: AnAct
 
     override fun actionPerformed(e: ActionEvent?) {
       val context: DataContext = DataManager.getInstance().getDataContext(component)
-      val event =
-        AnActionEvent.createEvent(action, context, null, "jvmaction", ActionUiKind.NONE, null)
+      val inputEvent: InputEvent? = e?.source as? InputEvent
+      val event = AnActionEvent.createFromAnAction(action, inputEvent, "jvmaction", context)
       ActionUtil.performActionDumbAwareWithCallbacks(action, event)
     }
   }

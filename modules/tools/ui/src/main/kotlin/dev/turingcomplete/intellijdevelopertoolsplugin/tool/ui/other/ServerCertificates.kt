@@ -366,6 +366,7 @@ class ServerCertificates(
           val httpClient = httpClientBuilder.build()
           val request = Request.Builder().url(url).build()
           val response = httpClient.newCall(request).execute()
+          val responseBodyContent = response.body?.string() ?: ""
           val httpResponse =
             HttpResponse(
               certificates = certificateCapturingTrustManager.serverCertificates,
@@ -373,7 +374,7 @@ class ServerCertificates(
               statusCode = response.code,
               statusMessage = OkHttpClientUtils.toStatusMessage(response.code) ?: "",
               headers = response.headers.toMultimap(),
-              body = response.body.string(),
+              body = responseBodyContent,
             )
           onSuccess(httpResponse)
         }
